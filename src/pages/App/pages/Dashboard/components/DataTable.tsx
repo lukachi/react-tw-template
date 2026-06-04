@@ -19,7 +19,6 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Separator } from '@radix-ui/react-separator'
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -55,7 +54,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import { UiBadge } from '@/ui/UiBadge'
-import { UiButton } from '@/ui/UiButton'
+import { UiButton } from '@/ui/UiButton/base'
 import {
   ChartConfig,
   UiChartContainer,
@@ -81,7 +80,7 @@ import {
   UiDropdownMenuSeparator,
   UiDropdownMenuTrigger,
 } from '@/ui/UiDropdownMenu'
-import { UiInput } from '@/ui/UiInput'
+import { UiInput } from '@/ui/UiInput/base'
 import { UiLabel } from '@/ui/UiLabel'
 import {
   UiSelect,
@@ -89,7 +88,8 @@ import {
   UiSelectItem,
   UiSelectTrigger,
   UiSelectValue,
-} from '@/ui/UiSelect'
+} from '@/ui/UiSelect/base'
+import { UiSeparator } from '@/ui/UiSeparator'
 import { useUiSidebar } from '@/ui/UiSidebar'
 import {
   UiTable,
@@ -99,7 +99,12 @@ import {
   UiTableHeader,
   UiTableRow,
 } from '@/ui/UiTable'
-import { UiTabs, UiTabsContent, UiTabsList, UiTabsTrigger } from '@/ui/UiTabs'
+import {
+  UiTabs,
+  UiTabsContent,
+  UiTabsList,
+  UiTabsTrigger,
+} from '@/ui/UiTabs/base'
 
 export const schema = z.object({
   id: z.number(),
@@ -142,10 +147,8 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     header: ({ table }) => (
       <div className='flex items-center justify-center'>
         <UiCheckbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && 'indeterminate')
-          }
+          checked={table.getIsAllPageRowsSelected()}
+          indeterminate={table.getIsSomePageRowsSelected()}
           onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
           aria-label='Select all'
         />
@@ -284,16 +287,18 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
     id: 'actions',
     cell: () => (
       <UiDropdownMenu>
-        <UiDropdownMenuTrigger asChild>
-          <UiButton
-            variant='ghost'
-            className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
-            size='icon'
-          >
-            <EllipsisVerticalIcon />
-            <span className='sr-only'>Open menu</span>
-          </UiButton>
-        </UiDropdownMenuTrigger>
+        <UiDropdownMenuTrigger
+          render={
+            <UiButton
+              variant='ghost'
+              className='data-[popup-open]:bg-muted text-muted-foreground flex size-8'
+              size='icon'
+            >
+              <EllipsisVerticalIcon />
+              <span className='sr-only'>Open menu</span>
+            </UiButton>
+          }
+        />
         <UiDropdownMenuContent align='end' className='w-32'>
           <UiDropdownMenuItem>Edit</UiDropdownMenuItem>
           <UiDropdownMenuItem>Make a copy</UiDropdownMenuItem>
@@ -434,14 +439,16 @@ export function DataTable({
         </UiTabsList>
         <div className='flex items-center gap-2'>
           <UiDropdownMenu>
-            <UiDropdownMenuTrigger asChild>
-              <UiButton variant='outline' size='sm'>
-                <Columns3CogIcon />
-                <span className='hidden lg:inline'>Customize Columns</span>
-                <span className='lg:hidden'>Columns</span>
-                <ChevronDownIcon />
-              </UiButton>
-            </UiDropdownMenuTrigger>
+            <UiDropdownMenuTrigger
+              render={
+                <UiButton variant='outline' size='sm'>
+                  <Columns3CogIcon />
+                  <span className='hidden lg:inline'>Customize Columns</span>
+                  <span className='lg:hidden'>Columns</span>
+                  <ChevronDownIcon />
+                </UiButton>
+              }
+            />
             <UiDropdownMenuContent align='end' className='w-56'>
               {table
                 .getAllColumns()
@@ -539,8 +546,8 @@ export function DataTable({
               </UiLabel>
               <UiSelect
                 value={`${table.getState().pagination.pageSize}`}
-                onValueChange={value => {
-                  table.setPageSize(Number(value))
+                onValueChange={(value: string | null) => {
+                  if (value) table.setPageSize(Number(value))
                 }}
               >
                 <UiSelectTrigger size='sm' className='w-20' id='rows-per-page'>
@@ -690,9 +697,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                   />
                   <UiChartTooltip
                     cursor={false}
-                    content={props => (
-                      <UiChartTooltipContent {...props} indicator='dot' />
-                    )}
+                    content={<UiChartTooltipContent indicator='dot' />}
                   />
                   <Area
                     dataKey='mobile'
@@ -712,7 +717,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                   />
                 </AreaChart>
               </UiChartContainer>
-              <Separator />
+              <UiSeparator />
               <div className='grid gap-2'>
                 <div className='flex gap-2 leading-none font-medium'>
                   Trending up by 5.2% this month{' '}
@@ -724,7 +729,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                   and should wrap around.
                 </div>
               </div>
-              <Separator />
+              <UiSeparator />
             </>
           )}
           <form className='flex flex-col gap-4'>

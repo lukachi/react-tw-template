@@ -1,28 +1,4 @@
-/* stylelint-disable */
 html body .ui-markdown {
-  line-height: 1.85;
-  font-family: sans-serif !important;
-
-  @media screen and (min-width: 32rem) and (max-width: 48rem) {
-    font-size: 15px;
-  }
-
-  @media screen and (min-width: 48rem) {
-    font-size: 16px;
-  }
-
-  pre,
-  code {
-    font-family: Menlo, Monaco, 'Courier New', monospace;
-  }
-
-  pre {
-    padding: 0.5rem;
-    line-height: 1.25;
-    overflow-x: scroll;
-    font-family: sans-serif;
-  }
-
   @media print {
     *,
     *:before,
@@ -73,104 +49,114 @@ html body .ui-markdown {
     p,
     h2,
     h3 {
-      font-family: sans-serif;
       orphans: 3;
       widows: 3;
     }
 
     h2,
     h3 {
-      font-family: sans-serif;
       page-break-after: avoid;
     }
   }
 
+  pre,
+  code {
+    font-family: Menlo, Monaco, 'Courier New', monospace;
+  }
+
+  pre {
+    padding: 0.5rem;
+    line-height: 1.25;
+    overflow-x: scroll;
+  }
+
   a,
   a:visited {
-    color: #0000ff;
+    color: #3498db;
   }
 
   a:hover,
   a:focus,
   a:active {
-    color: #0000ff;
+    color: #2980b9;
   }
 
-  .retro-no-decoration {
+  .modest-no-decoration {
     text-decoration: none;
   }
 
+  html {
+    font-size: 12px;
+  }
+
+  @media screen and (min-width: 32rem) and (max-width: 48rem) {
+    html {
+      font-size: 15px;
+    }
+  }
+
+  @media screen and (min-width: 48rem) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  body {
+    line-height: 1.85;
+  }
+
   p,
-  .retro-p {
-    font-family: sans-serif;
-    line-height: 1.6;
-    font-size: 20px;
-    margin-top: 42px;
-    letter-spacing: 0.005em;
+  .modest-p {
+    font-size: 1rem;
+    margin-bottom: 1.3rem;
   }
 
   h1,
-  .retro-h1,
+  .modest-h1,
   h2,
-  .retro-h2,
+  .modest-h2,
   h3,
-  .retro-h3,
+  .modest-h3,
   h4,
-  .retro-h4 {
+  .modest-h4 {
     margin: 1.414rem 0 0.5rem;
     font-weight: inherit;
     line-height: 1.42;
   }
 
   h1,
-  .retro-h1 {
+  .modest-h1 {
     margin-top: 0;
-    font-size: 36px;
-
-    @apply sm:text-[56px];
+    font-size: 3.998rem;
   }
 
   h2,
-  .retro-h2 {
-    font-family: sans-serif;
-    font-size: 24px;
-
-    @apply sm:text-[48px];
+  .modest-h2 {
+    font-size: 2.827rem;
   }
 
   h3,
-  .retro-h3 {
-    font-family: sans-serif;
-    font-size: 18px;
-
-    @apply sm:text-[36px];
+  .modest-h3 {
+    font-size: 1.999rem;
   }
 
   h4,
-  .retro-h4 {
-    font-family: sans-serif;
-    font-size: 12px;
-
-    @apply sm:text-[28px];
+  .modest-h4 {
+    font-size: 1.414rem;
   }
 
   h5,
-  .retro-h5 {
-    font-family: sans-serif;
-    font-size: 10px;
-
-    @apply sm:text-[24px];
+  .modest-h5 {
+    font-size: 1.121rem;
   }
 
   h6,
-  .retro-h6 {
-    font-family: sans-serif;
-    font-size: 20px;
+  .modest-h6 {
+    font-size: 0.88rem;
   }
 
   small,
-  .retro-small {
-    font-family: sans-serif;
+  .modest-small {
     font-size: 0.707em;
   }
 
@@ -186,42 +172,55 @@ html body .ui-markdown {
     max-width: 100%;
   }
 
-  a {
-    font-family: sans-serif;
-    line-height: 1.6;
+  @import url(https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300,300italic,700);
+
+  @import url(https://fonts.googleapis.com/css?family=Arimo:700,700italic);
+
+  html {
     font-size: 18px;
-    margin-top: 42px;
-    letter-spacing: 0.005em;
+    max-width: 100%;
   }
 
-  pre {
-    background-color: #333;
+  body {
+    color: #444;
+    font-family: 'Open Sans Condensed', sans-serif;
+    font-weight: 300;
+    margin: 0 auto;
+    max-width: 48rem;
+    line-height: 1.45;
+    padding: 0.25rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: Arimo, Helvetica, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    border-bottom: 2px solid #fafafa;
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.5rem;
+    text-align: center;
   }
 
   blockquote {
-    border-left: 3px solid #0000ff;
-    padding-left: 1rem;
-    margin: 36px auto 36px 4px;
+    border-left: 8px solid #fafafa;
+    padding: 1rem;
   }
 
-  ol,
-  ol li {
-    font-family: sans-serif;
-    line-height: 1.6;
-    font-size: 20px;
-    letter-spacing: 0.005em;
-    padding-left: 30px;
-    list-style-type: decimal;
+  pre,
+  code {
+    background-color: #fafafa;
   }
 
-  ul,
-  ul li {
-    font-family: sans-serif;
-    line-height: 1.6;
-    font-size: 20px;
-    letter-spacing: 0.005em;
-    padding-left: 30px;
+  ul {
     list-style-type: disc;
+    padding-left: 14px;
   }
 }
-/* stylelint-enable */

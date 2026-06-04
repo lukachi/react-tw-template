@@ -4,8 +4,8 @@ import { z } from 'zod/mini'
 
 import { ErrorHandler, sleep } from '@/helpers'
 import { cn } from '@/theme/utils'
-import { UiButton } from '@/ui/UiButton'
-import { ControlledUiInput } from '@/ui/UiInput'
+import { UiButton } from '@/ui/UiButton/base'
+import ControlledUiInput from '@/ui/UiInput/controlled'
 
 export function LoginForm({
   className,

@@ -1,31 +1,45 @@
 'use client'
 
 import { AlertCircleIcon, CheckCircle2Icon, InfoIcon } from 'lucide-react'
-import {
-  ComponentPropsWithoutRef,
-  ReactNode,
-  useCallback,
-  useEffect,
-} from 'react'
-import { toast, Toaster as Sonner } from 'sonner'
+import { type ReactNode, useCallback, useEffect } from 'react'
+import { type ExternalToast, toast, Toaster as Sonner } from 'sonner'
 
 import { useTheme } from '@/contexts/ThemeProvider'
-import { emitter } from '@/helpers'
-import { cn } from '@/theme/utils'
+import { emitter } from '@/helpers/event-bus'
+import { cn } from '@/theme/utils.ts'
+
+import { DefaultToast } from './components/DefaultToast'
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
-export type DefaultToastPayload = {
-  title: string
-  message: string
-  icon: ReactNode
+export type DefaultToastRenderPayload = {
+  title?: ReactNode
+  message?: ReactNode
+  icon?: ReactNode
 }
 
-const abortController = new AbortController()
+type ToastPayloadWithDefaultLayout = DefaultToastRenderPayload & {
+  children?: never
+  duration?: number
+}
+
+type ToastPayloadWithCustomChildren = {
+  children: ReactNode
+  title?: never
+  message?: never
+  icon?: never
+  duration?: never
+}
+
+export type DefaultToastPayload = {
+  opts?: ExternalToast
+} & (ToastPayloadWithDefaultLayout | ToastPayloadWithCustomChildren)
 
 const DEFAULT_DURATION = 5_000
 
-const UiToaster = ({ ...props }: ToasterProps) => {
+const abortController = new AbortController()
+
+export const UiToaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme()
 
   const showSuccessToast = useCallback(
@@ -95,16 +109,16 @@ const UiToaster = ({ ...props }: ToasterProps) => {
   }, [])
 
   useEffect(() => {
-    emitter.on('success', showSuccessToast)
-    emitter.on('warning', showWarningToast)
-    emitter.on('error', showErrorToast)
-    emitter.on('info', showInfoToast)
+    emitter.on('success', e => showSuccessToast(e.data))
+    emitter.on('warning', e => showWarningToast(e.data))
+    emitter.on('error', e => showErrorToast(e.data))
+    emitter.on('info', e => showInfoToast(e.data))
 
     return () => {
-      emitter.off('success', showSuccessToast)
-      emitter.off('warning', showWarningToast)
-      emitter.off('error', showErrorToast)
-      emitter.off('info', showInfoToast)
+      emitter.off('success', e => showSuccessToast(e.data))
+      emitter.off('warning', e => showWarningToast(e.data))
+      emitter.off('error', e => showErrorToast(e.data))
+      emitter.off('info', e => showInfoToast(e.data))
       abortController.abort()
     }
   }, [showErrorToast, showInfoToast, showSuccessToast, showWarningToast])
@@ -128,35 +142,5 @@ const UiToaster = ({ ...props }: ToasterProps) => {
       }}
       {...props}
     />
-  )
-}
-
-export { UiToaster }
-
-function DefaultToast({
-  payload,
-  className,
-  ...rest
-}: {
-  payload: Partial<DefaultToastPayload>
-} & ComponentPropsWithoutRef<'div'>) {
-  return (
-    <div
-      {...rest}
-      className={cn(
-        'text-foreground flex min-w-[340px] items-start gap-4 rounded-xl p-4',
-        className,
-      )}
-    >
-      {payload.icon ?? <InfoIcon className='text-inherit' size={24} />}
-      <div className='flex flex-col'>
-        <p className='text-foreground typography-m3-body-medium font-semibold'>
-          {payload.title}
-        </p>
-        {payload.message && (
-          <p className='text-foreground text-sm'>{payload.message}</p>
-        )}
-      </div>
-    </div>
   )
 }

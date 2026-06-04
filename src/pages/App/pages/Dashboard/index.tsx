@@ -24,7 +24,7 @@ import {
   UiSelectItem,
   UiSelectTrigger,
   UiSelectValue,
-} from '@/ui/UiSelect'
+} from '@/ui/UiSelect/base'
 import { useUiSidebar } from '@/ui/UiSidebar'
 import { UiToggleGroup, UiToggleGroupItem } from '@/ui/UiToggleGroup'
 
@@ -884,9 +884,10 @@ export default function Dashboard() {
                 </UiCardDescription>
                 <UiCardAction>
                   <UiToggleGroup
-                    type='single'
-                    value={timeRange}
-                    onValueChange={setTimeRange}
+                    value={[timeRange]}
+                    onValueChange={value => {
+                      if (value[0]) setTimeRange(value[0])
+                    }}
                     variant='outline'
                     className='hidden *:data-[slot=toggle-group-item]:!px-4 @[767px]/card:flex'
                   >
@@ -900,7 +901,12 @@ export default function Dashboard() {
                       Last 7 days
                     </UiToggleGroupItem>
                   </UiToggleGroup>
-                  <UiSelect value={timeRange} onValueChange={setTimeRange}>
+                  <UiSelect
+                    value={timeRange}
+                    onValueChange={value => {
+                      if (value) setTimeRange(value)
+                    }}
+                  >
                     <UiSelectTrigger
                       className='flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden'
                       size='sm'
@@ -983,9 +989,8 @@ export default function Dashboard() {
                     />
                     <UiChartTooltip
                       cursor={false}
-                      content={props => (
+                      content={
                         <UiChartTooltipContent
-                          {...props}
                           labelFormatter={value => {
                             return new Date(value).toLocaleDateString('en-US', {
                               month: 'short',
@@ -994,7 +999,7 @@ export default function Dashboard() {
                           }}
                           indicator='dot'
                         />
-                      )}
+                      }
                     />
                     <Area
                       dataKey='mobile'

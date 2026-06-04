@@ -42,19 +42,19 @@ export function NavProjects({
       <UiSidebarMenu>
         {projects.map(item => (
           <UiSidebarMenuItem key={item.name}>
-            <UiSidebarMenuButton asChild>
-              <a href={item.url}>
-                <item.icon />
-                <span>{item.name}</span>
-              </a>
+            <UiSidebarMenuButton render={<a href={item.url} />}>
+              <item.icon />
+              <span>{item.name}</span>
             </UiSidebarMenuButton>
             <UiDropdownMenu>
-              <UiDropdownMenuTrigger asChild>
-                <UiSidebarMenuAction showOnHover>
-                  <MoreHorizontal />
-                  <span className='sr-only'>More</span>
-                </UiSidebarMenuAction>
-              </UiDropdownMenuTrigger>
+              <UiDropdownMenuTrigger
+                render={
+                  <UiSidebarMenuAction showOnHover>
+                    <MoreHorizontal />
+                    <span className='sr-only'>More</span>
+                  </UiSidebarMenuAction>
+                }
+              />
               <UiDropdownMenuContent
                 className='w-48'
                 side={isMobile ? 'bottom' : 'right'}

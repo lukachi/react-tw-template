@@ -25,11 +25,9 @@ export function NavSecondary({
         <UiSidebarMenu>
           {items.map(item => (
             <UiSidebarMenuItem key={item.title}>
-              <UiSidebarMenuButton asChild size='sm'>
-                <a href={item.url}>
-                  <item.icon />
-                  <span>{item.title}</span>
-                </a>
+              <UiSidebarMenuButton size='sm' render={<a href={item.url} />}>
+                <item.icon />
+                <span>{item.title}</span>
               </UiSidebarMenuButton>
             </UiSidebarMenuItem>
           ))}

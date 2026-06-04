@@ -38,38 +38,43 @@ export function NavMain({
       <UiSidebarGroupLabel>Platform</UiSidebarGroupLabel>
       <UiSidebarMenu>
         {items.map(item => (
-          <UiCollapsible key={item.title} asChild defaultOpen={item.isActive}>
-            <UiSidebarMenuItem>
-              <UiSidebarMenuButton asChild tooltip={item.title}>
-                <a href={item.url}>
-                  <item.icon />
-                  <span>{item.title}</span>
-                </a>
-              </UiSidebarMenuButton>
-              {item.items?.length ? (
-                <>
-                  <UiCollapsibleTrigger asChild>
-                    <UiSidebarMenuAction className='data-[state=open]:rotate-90'>
+          <UiCollapsible
+            key={item.title}
+            defaultOpen={item.isActive}
+            render={<UiSidebarMenuItem />}
+          >
+            <UiSidebarMenuButton
+              tooltip={item.title}
+              render={<a href={item.url} />}
+            >
+              <item.icon />
+              <span>{item.title}</span>
+            </UiSidebarMenuButton>
+            {item.items?.length ? (
+              <>
+                <UiCollapsibleTrigger
+                  render={
+                    <UiSidebarMenuAction className='data-panel-open:rotate-90'>
                       <ChevronRight />
                       <span className='sr-only'>Toggle</span>
                     </UiSidebarMenuAction>
-                  </UiCollapsibleTrigger>
-                  <UiCollapsibleContent>
-                    <UiSidebarMenuSub>
-                      {item.items?.map(subItem => (
-                        <UiSidebarMenuSubItem key={subItem.title}>
-                          <UiSidebarMenuSubButton asChild>
-                            <a href={subItem.url}>
-                              <span>{subItem.title}</span>
-                            </a>
-                          </UiSidebarMenuSubButton>
-                        </UiSidebarMenuSubItem>
-                      ))}
-                    </UiSidebarMenuSub>
-                  </UiCollapsibleContent>
-                </>
-              ) : null}
-            </UiSidebarMenuItem>
+                  }
+                />
+                <UiCollapsibleContent>
+                  <UiSidebarMenuSub>
+                    {item.items?.map(subItem => (
+                      <UiSidebarMenuSubItem key={subItem.title}>
+                        <UiSidebarMenuSubButton
+                          render={<a href={subItem.url} />}
+                        >
+                          <span>{subItem.title}</span>
+                        </UiSidebarMenuSubButton>
+                      </UiSidebarMenuSubItem>
+                    ))}
+                  </UiSidebarMenuSub>
+                </UiCollapsibleContent>
+              </>
+            ) : null}
           </UiCollapsible>
         ))}
       </UiSidebarMenu>

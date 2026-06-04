@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 
 import { useEthContext } from '@/contexts/Web3Provider/EthProvider'
-import { UiAvatar, UiAvatarFallback, UiAvatarImage } from '@/ui/UiAvatar'
+import { UiAvatar, UiAvatarFallback } from '@/ui/UiAvatar'
 import {
   UiDropdownMenu,
   UiDropdownMenuContent,
@@ -38,7 +38,6 @@ export function NavUser() {
     if (!address) {
       return (
         <UiAvatar className='h-8 w-8 rounded-lg'>
-          <UiAvatarImage asChild></UiAvatarImage>
           <UiAvatarFallback className='rounded-lg'>CN</UiAvatarFallback>
         </UiAvatar>
       )
@@ -80,18 +79,20 @@ export function NavUser() {
     <UiSidebarMenu>
       <UiSidebarMenuItem>
         <UiDropdownMenu>
-          <UiDropdownMenuTrigger asChild>
-            <UiSidebarMenuButton
-              size='lg'
-              className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
-            >
-              <UserAvatar />
-              <UserInitials />
-              <ChevronsUpDown className='ml-auto size-4' />
-            </UiSidebarMenuButton>
-          </UiDropdownMenuTrigger>
+          <UiDropdownMenuTrigger
+            render={
+              <UiSidebarMenuButton
+                size='lg'
+                className='data-[popup-open]:bg-sidebar-accent data-[popup-open]:text-sidebar-accent-foreground'
+              >
+                <UserAvatar />
+                <UserInitials />
+                <ChevronsUpDown className='ml-auto size-4' />
+              </UiSidebarMenuButton>
+            }
+          />
           <UiDropdownMenuContent
-            className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+            className='w-(--anchor-width) min-w-56 rounded-lg'
             side={isMobile ? 'bottom' : 'right'}
             align='end'
             sideOffset={4}

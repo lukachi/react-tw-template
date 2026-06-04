@@ -1,9 +1,9 @@
 import './styles.scss'
 
-import { HTMLAttributes } from 'react'
+import type { HTMLAttributes } from 'react'
 import Markdown from 'react-markdown'
 
-import { cn } from '@/theme/utils'
+import { cn } from '@/theme/utils.ts'
 
 type Props = {
   source: string
