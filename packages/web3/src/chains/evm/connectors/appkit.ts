@@ -10,13 +10,13 @@ export function createAppKitEvmConnector({
   appKit,
   wagmiConfig,
 }: {
-  appKit: AppKitClient
+  appKit: AppKitClient | Promise<AppKitClient>
   /** `wagmiAdapter.wagmiConfig` of the adapter registered in `appKit`. */
-  wagmiConfig: Config
+  wagmiConfig: Config | Promise<Config>
 }): WalletConnector<EvmSigner> {
   return createAppKitConnector({
     appKit,
     namespace: 'eip155',
-    getSigner: () => getWalletClient(wagmiConfig),
+    getSigner: async () => getWalletClient(await wagmiConfig),
   })
 }

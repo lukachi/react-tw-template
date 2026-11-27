@@ -4,9 +4,9 @@ A modern React template built with TypeScript, Tailwind CSS, and Web3 integratio
 
 ## ✨ Features
 
-- **React 19** with TypeScript
+- **React 19** with TypeScript and the React Compiler (native Oxc transform, no manual memoization)
 - **Tailwind CSS 4** for styling
-- **Vite** for fast development and building
+- **Vite 8** (Rolldown) with Vite DevTools
 - **Web3 Integration** with Reown AppKit, viem and `@repo/web3` (awaitable wallet sessions and transaction flows)
 - **Multi-chain Support** (Bitcoin, Solana, Ethereum)
 - **UI Components** based on Radix UI
@@ -15,7 +15,7 @@ A modern React template built with TypeScript, Tailwind CSS, and Web3 integratio
 - **Form Handling** with React Hook Form + Zod validation
 - **Routing** with TanStack Router (code-based route tree)
 - **Charts** with Recharts
-- **Code Quality** tools (oxlint, oxfmt, TypeScript 7)
+- **Code Quality** tools (type-aware oxlint, oxfmt, TypeScript 7)
 - **Git Hooks** with Lefthook
 - **Docker** support
 
@@ -28,22 +28,26 @@ A modern React template built with TypeScript, Tailwind CSS, and Web3 integratio
 ### Installation
 
 1. Clone the repository
+
 ```bash
 git clone <repository-url>
 cd react-tw-template
 ```
 
 2. Install dependencies
+
 ```bash
 bun install
 ```
 
 3. Copy environment variables
+
 ```bash
 cp apps/web/.env.example apps/web/.env.local
 ```
 
 4. Start development server
+
 ```bash
 bun start
 ```
@@ -53,6 +57,7 @@ The application will be available at `http://localhost:5173`
 ## 📜 Available Scripts
 
 Run from the repo root:
+
 ```bash
 bun start           # Start the web app dev server
 bun run build       # Build the web app for production
@@ -64,9 +69,10 @@ bun run typecheck   # Type-check every workspace
 ```
 
 App-only scripts (`bun run --filter @repo/web <script>`):
+
 ```bash
 preview                 # Preview production build locally
-analyze                 # Build with bundle analyzer
+analyze                 # Build, then open the Vite DevTools build analysis (chunks, packages, duplicates) at localhost:9999
 ```
 
 Package tests: `bun run --cwd packages/logger test`, `bun run --cwd packages/web3 test`.
@@ -85,7 +91,7 @@ apps/
         │   ├── logging.ts      # root logger + transports
         │   ├── errors/         # reportError, showError, global listeners
         │   ├── event-bus.ts    # toast/event emitter
-        │   └── web3.ts         # AppKit instance, wallets, transaction flow
+        │   └── web3/           # wallets + transaction flow; AppKit setup loads lazily (appkit.ts)
         ├── helpers/        # Pure formatters
         ├── hooks/          # Shared React hooks
         ├── localization/   # i18n configuration and translations
@@ -129,7 +135,7 @@ The template includes a comprehensive set of UI components built on top of Radix
 
 ## 🔗 Web3 Integration
 
-Wallets connect through one Reown AppKit instance (`apps/web/src/core/web3.ts`) with EVM (wagmi adapter + viem), Solana and Bitcoin adapters. `@repo/web3` wraps it in framework-free, awaitable APIs.
+Wallets connect through one Reown AppKit instance (`apps/web/src/core/web3/appkit.ts`) with EVM (wagmi adapter + viem), Solana and Bitcoin adapters. `@repo/web3` wraps it in framework-free, awaitable APIs. AppKit and its adapters load through a dynamic import right after first paint (≈1.9 MB off the initial JS); connectors report `initializing` until it is ready.
 
 Each chain separates **what the chain does** from **how a wallet is connected**:
 
@@ -151,13 +157,13 @@ await evmWallet.connect('private-key') // exception; the previous one disconnect
 
 A new exception is one `WalletConnector<Signer>` in `chains/<chain>/connectors/`; chain logic stays untouched.
 
-| Import | What it gives |
-| --- | --- |
-| `@repo/web3` | `createWallet`, `createAppKitConnector`, `createTransactionFlow`, contract types, typed errors (`WalletModalClosedError`, `UnknownConnectorError`, `TransactionFlowCancelledError`, …) |
-| `@repo/web3/evm` | `createEvmWallet`, `createAppKitEvmConnector`, `createPrivateKeyEvmConnector`, `sendTransaction` → successful receipt, `isEvmUserRejection` |
-| `@repo/web3/solana` | `createSolanaWallet`, `createAppKitSolanaConnector`: `@solana/kit` RPC, `sendTransaction` → confirmed signature |
-| `@repo/web3/bitcoin` | `createBitcoinWallet`, `createAppKitBitcoinConnector`: `signMessage`, `sendTransfer`, `signPSBT` |
-| `@repo/web3/react` | `useSnapshot(store)` for any wallet or flow |
+| Import               | What it gives                                                                                                                                                                          |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@repo/web3`         | `createWallet`, `createAppKitConnector`, `createTransactionFlow`, contract types, typed errors (`WalletModalClosedError`, `UnknownConnectorError`, `TransactionFlowCancelledError`, …) |
+| `@repo/web3/evm`     | `createEvmWallet`, `createAppKitEvmConnector`, `createPrivateKeyEvmConnector`, `sendTransaction` → successful receipt, `isEvmUserRejection`                                            |
+| `@repo/web3/solana`  | `createSolanaWallet`, `createAppKitSolanaConnector`: `@solana/kit` RPC, `sendTransaction` → confirmed signature                                                                        |
+| `@repo/web3/bitcoin` | `createBitcoinWallet`, `createAppKitBitcoinConnector`: `signMessage`, `sendTransfer`, `signPSBT`                                                                                       |
+| `@repo/web3/react`   | `useSnapshot(store)` for any wallet or flow                                                                                                                                            |
 
 Every operation is a promise the caller awaits; the UI only renders state:
 
@@ -200,14 +206,17 @@ docker run -p 3000:80 react-tw-template
 
 The project uses several tools to maintain code quality:
 
-- **oxlint** for linting (`oxlint.config.ts`)
-- **oxfmt** for formatting and import sorting (`.oxfmtrc.json`)
+- **oxlint** for linting (`oxlint.config.ts`), type-aware through `oxlint-tsgolint` (floating promises, unsafe stringification, unbound methods, …)
+- **oxfmt** for formatting and import sorting of code, JSON, Markdown and HTML (`.oxfmtrc.json`)
 - **TypeScript** for type safety
 - **Lefthook** for git hooks
+
+Vite DevTools are available in dev behind `Shift` + `Alt` + `D`.
 
 ### Commit Hooks
 
 Pre-commit hooks automatically run:
+
 - Linting
 - Type checking
 - Formatting

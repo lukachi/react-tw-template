@@ -7,6 +7,14 @@ import { reportError } from '@/core/errors/report'
 // boundary; keyed per Mutation instance so concurrent runs stay isolated.
 const mutationOrigins = new WeakMap<object, TraceOrigin>()
 
+/** First key segment as a low-cardinality family name for diagnostics. */
+function getKeyFamily(key: readonly unknown[] | undefined): string {
+  const family = key?.[0]
+  return typeof family === 'string' || typeof family === 'number'
+    ? String(family)
+    : 'unknown'
+}
+
 /**
  * The single technical reporting path for queries and mutations. Call sites
  * own user feedback only and must not report the same failure again.
@@ -19,7 +27,7 @@ export const queryClient = new QueryClient({
         captureOrigin: false,
         module: 'query',
         message: 'Query failed',
-        context: { queryFamily: String(query.queryKey[0] ?? 'unknown') },
+        context: { queryFamily: getKeyFamily(query.queryKey) },
       }),
   }),
   mutationCache: new MutationCache({
@@ -32,9 +40,7 @@ export const queryClient = new QueryClient({
         message: 'Mutation failed',
         originStack: mutationOrigins.get(mutation)?.stack,
         context: {
-          mutationFamily: String(
-            mutation.options.mutationKey?.[0] ?? 'unknown',
-          ),
+          mutationFamily: getKeyFamily(mutation.options.mutationKey),
         },
       }),
     onSettled: (_data, _error, _variables, _context, mutation) => {

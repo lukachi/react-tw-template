@@ -10,13 +10,13 @@ import type { BitcoinSigner } from '../types'
 export function createAppKitBitcoinConnector({
   appKit,
 }: {
-  appKit: AppKitClient
+  appKit: AppKitClient | Promise<AppKitClient>
 }): WalletConnector<BitcoinSigner> {
   return createAppKitConnector<BitcoinSigner>({
     appKit,
     namespace: 'bip122',
-    getSigner: () => {
-      const connector = appKit.getProvider<BitcoinConnector>('bip122')
+    getSigner: loaded => {
+      const connector = loaded.getProvider<BitcoinConnector>('bip122')
       if (!connector) throw new WalletNotConnectedError('bip122')
       return connector
     },

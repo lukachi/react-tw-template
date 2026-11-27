@@ -32,11 +32,5 @@
     "functions": ["clsx", "cn", "tv", "cva", "twMerge"]
   },
   "sortPackageJson": false,
-  "ignorePatterns": [
-    "bun.lock",
-    "**/dist/",
-    "**/public/",
-    "**/index.html",
-    "**/*.md"
-  ]
+  "ignorePatterns": ["bun.lock", ".agents/", "**/dist/", "**/public/"]
 }

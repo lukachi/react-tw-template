@@ -1,5 +1,5 @@
+import { test } from 'bun:test'
 import assert from 'node:assert/strict'
-import test from 'node:test'
 
 import superjson from 'superjson'
 
@@ -85,7 +85,7 @@ test('lets infrastructure observers suppress automatic origin capture', () => {
   assert.equal(records[1]?.originStack, undefined)
 })
 
-test('keeps console fields inspectable and serializable', () => {
+test('keeps console fields inspectable and serializable', async () => {
   const scope = {
     module: 'broadcast',
     runtime: 'renderer',
@@ -102,7 +102,7 @@ test('keeps console fields inspectable and serializable', () => {
   }
 
   try {
-    createConsoleTransport().write({
+    await createConsoleTransport().write({
       timestamp: 123,
       kind: 'log',
       level: 'error',
@@ -114,10 +114,15 @@ test('keeps console fields inspectable and serializable', () => {
     console.error = originalError
   }
 
+  // The console transport attaches a superjson `toString` to logged objects.
+  type Serializable<T> = T & { toString: () => string }
   const diagnostics = calls[0]?.[1] as {
-    context: Record<string, unknown>
-    scope: Record<string, unknown>
+    context: Serializable<Record<string, unknown>>
+    scope: Serializable<Record<string, unknown>>
   }
+
+  // Read before `assert.deepEqual` narrows `scope` to its plain literal type.
+  const serializedScope = diagnostics.scope.toString()
 
   assert.deepEqual(diagnostics.scope, {
     module: 'broadcast',
@@ -125,12 +130,9 @@ test('keeps console fields inspectable and serializable', () => {
     sequence: 1n,
   })
   assert.equal(diagnostics.context.self, context)
-  assert.deepEqual(
-    superjson.parse(String(diagnostics.scope)),
-    diagnostics.scope,
-  )
+  assert.deepEqual(superjson.parse(serializedScope), diagnostics.scope)
   const serializedContext = superjson.parse<Record<string, unknown>>(
-    String(diagnostics.context),
+    diagnostics.context.toString(),
   )
   assert.equal(serializedContext.self, serializedContext)
 })

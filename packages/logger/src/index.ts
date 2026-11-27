@@ -50,7 +50,7 @@ export interface Logger {
 
 export interface Logging {
   readonly logger: Logger
-  addTransport(transport: LogTransport): () => void
+  addTransport: (transport: LogTransport) => () => void
   flush(): Promise<void>
   dispose(): Promise<void>
 }

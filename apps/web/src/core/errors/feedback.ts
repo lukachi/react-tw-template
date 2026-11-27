@@ -16,12 +16,12 @@ function toToastPayload(message: ReactNode, duration?: number) {
  * Pass product copy; technical error messages never reach users.
  */
 export function showError(message?: ReactNode, duration?: number): void {
-  emitter.emit(
+  void emitter.emit(
     'error',
     toToastPayload(message ?? translate('Something went wrong'), duration),
   )
 }
 
 export function showWarning(message: ReactNode, duration?: number): void {
-  emitter.emit('warning', toToastPayload(message, duration))
+  void emitter.emit('warning', toToastPayload(message, duration))
 }

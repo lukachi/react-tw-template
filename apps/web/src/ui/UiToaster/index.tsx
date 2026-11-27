@@ -43,7 +43,7 @@ export type DefaultToastPayload = {
 const DEFAULT_DURATION = 5_000
 
 export const UiToaster = ({ ...props }: ToasterProps) => {
-  const { theme = 'system' } = useTheme()
+  const { theme } = useTheme()
 
   const showSuccessToast = useCallback(
     (payload: Partial<DefaultToastPayload>) => {

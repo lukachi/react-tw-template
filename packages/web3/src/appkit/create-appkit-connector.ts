@@ -15,26 +15,33 @@ import type { AppKitClient, AppKitNamespace } from './types'
  * Connector for one namespace of a shared AppKit instance. Connecting opens
  * the AppKit modal and settles through a deferred promise; state is read from
  * AppKit subscriptions outside React, so no update is lost to render batching.
+ *
+ * `appKit` may be a promise, so the AppKit bundle can load after first paint:
+ * the connector reports `initializing` until AppKit has loaded and restored
+ * the previous session.
  */
 export function createAppKitConnector<TSigner>({
-  appKit,
+  appKit: appKitSource,
   namespace,
   getSigner,
   id = 'appkit',
 }: {
-  appKit: AppKitClient
+  appKit: AppKitClient | Promise<AppKitClient>
   namespace: AppKitNamespace
   /** Builds the chain signer from AppKit's connected provider. */
-  getSigner: () => TSigner | Promise<TSigner>
+  getSigner: (appKit: AppKitClient) => TSigner | Promise<TSigner>
   id?: string
 }): WalletConnector<TSigner> {
+  let loadedAppKit: AppKitClient | undefined
   let isReady = false
 
   const readSnapshot = (): ConnectorSnapshot => {
-    const chainId = appKit.getCaipNetwork(namespace)?.id
-    if (!isReady) return { status: 'initializing', address: undefined, chainId }
+    const chainId = loadedAppKit?.getCaipNetwork(namespace)?.id
+    if (!loadedAppKit || !isReady) {
+      return { status: 'initializing', address: undefined, chainId }
+    }
 
-    const account = appKit.getAccount(namespace)
+    const account = loadedAppKit.getAccount(namespace)
     if (account?.isConnected && account.address) {
       return { status: 'connected', address: account.address, chainId }
     }
@@ -53,11 +60,17 @@ export function createAppKitConnector<TSigner>({
   const store = createStore(readSnapshot())
   const sync = () => store.set(readSnapshot())
 
-  appKit.subscribeAccount(sync, namespace)
-  appKit.subscribeCaipNetworkChange(sync)
-  void appKit.ready().finally(() => {
-    isReady = true
+  /** Resolves once AppKit is loaded and has restored the previous session. */
+  const ready = Promise.resolve(appKitSource).then(async appKit => {
+    loadedAppKit = appKit
+    appKit.subscribeAccount(sync, namespace)
+    appKit.subscribeCaipNetworkChange(sync)
     sync()
+    await appKit.ready().finally(() => {
+      isReady = true
+      sync()
+    })
+    return appKit
   })
 
   const requireConnected = () => {
@@ -66,7 +79,7 @@ export function createAppKitConnector<TSigner>({
     }
   }
 
-  const waitForConnection = (signal?: AbortSignal) => {
+  const waitForConnection = (appKit: AppKitClient, signal?: AbortSignal) => {
     signal?.throwIfAborted()
 
     const { promise, resolve, reject } =
@@ -121,13 +134,23 @@ export function createAppKitConnector<TSigner>({
       if (snapshot.status === 'connected') return Promise.resolve(snapshot)
 
       // Concurrent calls share one modal and one pending connection.
-      pendingConnection ??= waitForConnection(options.signal).finally(() => {
-        pendingConnection = undefined
-      })
+      pendingConnection ??= ready
+        .then(appKit => {
+          // A restored session connects without opening the modal.
+          const restored = store.getSnapshot()
+          if (restored.status === 'connected') return restored
+          return waitForConnection(appKit, options.signal)
+        })
+        .finally(() => {
+          pendingConnection = undefined
+        })
       return pendingConnection
     },
-    disconnect: () => appKit.disconnect(namespace),
+    disconnect: async () => {
+      await (await ready).disconnect(namespace)
+    },
     switchNetwork: async chainId => {
+      const appKit = await ready
       const network = appKit
         .getCaipNetworks(namespace)
         .find(candidate => candidate.id === chainId)
@@ -136,7 +159,7 @@ export function createAppKitConnector<TSigner>({
     },
     getSigner: async () => {
       requireConnected()
-      return getSigner()
+      return getSigner(await ready)
     },
   }
 }

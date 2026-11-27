@@ -5,6 +5,11 @@ export default defineConfig({
   categories: {
     correctness: 'error',
   },
+  options: {
+    // Type-information rules (floating promises, misused promises, …) via
+    // oxlint-tsgolint; each workspace's tsconfig.json supplies the types.
+    typeAware: true,
+  },
   env: {
     browser: true,
     es2022: true,

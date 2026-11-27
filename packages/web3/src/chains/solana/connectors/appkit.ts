@@ -10,13 +10,13 @@ import type { SolanaSigner } from '../types'
 export function createAppKitSolanaConnector({
   appKit,
 }: {
-  appKit: AppKitClient
+  appKit: AppKitClient | Promise<AppKitClient>
 }): WalletConnector<SolanaSigner> {
   return createAppKitConnector<SolanaSigner>({
     appKit,
     namespace: 'solana',
-    getSigner: () => {
-      const provider = appKit.getProvider<Provider>('solana')
+    getSigner: loaded => {
+      const provider = loaded.getProvider<Provider>('solana')
       if (!provider) throw new WalletNotConnectedError('solana')
       return provider
     },
