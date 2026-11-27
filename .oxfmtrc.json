@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "tabWidth": 2,
+  "printWidth": 80,
+  "semi": false,
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "arrowParens": "avoid",
+  "trailingComma": "all",
+  "useTabs": false,
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "endOfLine": "lf",
+  "quoteProps": "as-needed",
+  "embeddedLanguageFormatting": "auto",
+  "htmlWhitespaceSensitivity": "css",
+  "sortImports": {
+    "groups": [
+      "builtin",
+      "external",
+      ["internal", "subpath"],
+      ["parent", "sibling", "index"],
+      "style",
+      "unknown"
+    ],
+    "internalPattern": ["@/", "@config", "@public"],
+    "newlinesBetween": true,
+    "order": "asc",
+    "ignoreCase": true
+  },
+  "sortTailwindcss": {
+    "functions": ["clsx", "cn", "tv", "cva", "twMerge"]
+  },
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "bun.lock",
+    "**/dist/",
+    "**/public/",
+    "**/index.html",
+    "**/*.md",
+    "**/abis/",
+    "**/contexts/Web3Provider/**/contracts/types/"
+  ]
+}
