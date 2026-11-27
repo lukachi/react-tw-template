@@ -1,6 +1,9 @@
 import dayjs from 'dayjs'
 import enDayjsLocal from 'dayjs/locale/en'
-import { BigNumberish, formatUnits, Numeric } from 'ethers'
+import { formatUnits } from 'viem'
+
+/** Integer amount in base units (wei, lamports, satoshis). */
+type BaseUnits = bigint | number | string
 
 export const setDayjsLocale = (locale: 'en') => {
   const nextLocale = {
@@ -11,14 +14,14 @@ export const setDayjsLocale = (locale: 'en') => {
 }
 
 export function formatBigNumber(
-  value: BigNumberish,
-  decimals?: string | Numeric,
+  value: BaseUnits,
+  decimals = 18,
   cfg?: {
     fixedPrecision?: number
   },
 ) {
   try {
-    const formattedValue = formatUnits(value, decimals)
+    const formattedValue = formatUnits(BigInt(value), decimals)
 
     if (cfg?.fixedPrecision) {
       const [integerPart, decimalPart] = formattedValue.split('.')
@@ -51,11 +54,11 @@ function formatAmountWithSuffix(amount: string | bigint): [string, string] {
 }
 
 export function formatBalance(
-  amount: BigNumberish,
+  amount: BaseUnits,
   decimals: bigint | number = 18,
 ): string {
   try {
-    const formattedAmount = formatUnits(String(amount), Number(decimals))
+    const formattedAmount = formatUnits(BigInt(amount), Number(decimals))
     const [convertedAmount, suffix] = formatAmountWithSuffix(formattedAmount)
 
     const fmtCfg = new Intl.NumberFormat(navigator.language, {

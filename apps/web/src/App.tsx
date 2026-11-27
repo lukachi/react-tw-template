@@ -3,13 +3,13 @@ import { RouterProvider } from '@tanstack/react-router'
 import { ErrorBoundary } from 'react-error-boundary'
 
 import { ErrorFallback } from '@/common/ErrorFallback'
+import { TransactionFlowDialog } from '@/common/TransactionFlowDialog'
 import { reportError } from '@/core/errors/report'
 import { queryClient } from '@/query-client'
 import { router } from '@/routes/router'
 import { config } from '@config'
 
 import { ThemeProvider } from './contexts/ThemeProvider'
-import { Web3Provider } from './contexts/Web3Provider'
 
 const metadata = {
   title: 'react-tw-template',
@@ -66,9 +66,8 @@ export function App() {
           />
           <meta name='twitter:image' content={metadata.twitter.image} />
 
-          <Web3Provider>
-            <RouterProvider router={router} />
-          </Web3Provider>
+          <RouterProvider router={router} />
+          <TransactionFlowDialog />
         </QueryClientProvider>
       </ThemeProvider>
     </ErrorBoundary>

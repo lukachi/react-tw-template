@@ -1,0 +1,61 @@
+{
+  "name": "@repo/web3",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Multichain wallet sessions and awaitable transaction flows on top of Reown AppKit",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./evm": "./src/chains/evm/index.ts",
+    "./solana": "./src/chains/solana/index.ts",
+    "./bitcoin": "./src/chains/bitcoin/index.ts",
+    "./react": "./src/react/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "es-toolkit": "^1.53.2"
+  },
+  "peerDependencies": {
+    "@reown/appkit": "2.0.0",
+    "@reown/appkit-adapter-bitcoin": "2.0.0",
+    "@reown/appkit-adapter-solana": "2.0.0",
+    "@solana/kit": "^8.3.0",
+    "@wagmi/core": "^3.6.9",
+    "react": "^19.3.1",
+    "viem": "2.57.16"
+  },
+  "peerDependenciesMeta": {
+    "@reown/appkit-adapter-bitcoin": {
+      "optional": true
+    },
+    "@reown/appkit-adapter-solana": {
+      "optional": true
+    },
+    "@solana/kit": {
+      "optional": true
+    },
+    "@wagmi/core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "viem": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@reown/appkit": "2.0.0",
+    "@reown/appkit-adapter-bitcoin": "2.0.0",
+    "@reown/appkit-adapter-solana": "2.0.0",
+    "@solana/kit": "^8.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@wagmi/core": "^3.6.9",
+    "react": "^19.3.1",
+    "viem": "2.57.16"
+  }
+}

@@ -37,8 +37,6 @@
     "**/dist/",
     "**/public/",
     "**/index.html",
-    "**/*.md",
-    "**/abis/",
-    "**/contexts/Web3Provider/**/contracts/types/"
+    "**/*.md"
   ]
 }

@@ -7,7 +7,7 @@ A modern React template built with TypeScript, Tailwind CSS, and Web3 integratio
 - **React 19** with TypeScript
 - **Tailwind CSS 4** for styling
 - **Vite** for fast development and building
-- **Web3 Integration** with Wagmi and Reown AppKit
+- **Web3 Integration** with Reown AppKit, viem and `@repo/web3` (awaitable wallet sessions and transaction flows)
 - **Multi-chain Support** (Bitcoin, Solana, Ethereum)
 - **UI Components** based on Radix UI
 - **Internationalization** (i18n) with react-i18next
@@ -67,23 +67,25 @@ App-only scripts (`bun run --filter @repo/web <script>`):
 ```bash
 preview                 # Preview production build locally
 analyze                 # Build with bundle analyzer
-generate:ethers-types   # Generate TypeScript types from ABI files
 ```
+
+Package tests: `bun run --cwd packages/logger test`, `bun run --cwd packages/web3 test`.
 
 ## 🏗️ Project Structure
 
 ```
 apps/
 └── web/                # Vite + React app
-    ├── abis/           # Contract ABIs for typechain
     ├── public/
     └── src/
-        ├── common/         # Shared product components (e.g. ErrorFallback)
-        ├── contexts/       # React contexts (Theme, Web3)
+        ├── common/         # Shared product components (ErrorFallback, TransactionFlowDialog)
+        ├── contexts/       # React contexts (Theme)
+        ├── contracts/      # EVM ABIs as `as const` modules (typed by viem)
         ├── core/           # App infrastructure
         │   ├── logging.ts      # root logger + transports
         │   ├── errors/         # reportError, showError, global listeners
-        │   └── event-bus.ts    # toast/event emitter
+        │   ├── event-bus.ts    # toast/event emitter
+        │   └── web3.ts         # AppKit instance, wallets, transaction flow
         ├── helpers/        # Pure formatters
         ├── hooks/          # Shared React hooks
         ├── localization/   # i18n configuration and translations
@@ -92,7 +94,16 @@ apps/
         ├── theme/          # Global styles and theme utilities
         └── ui/             # Ui* design primitives (shadcn + Base UI)
 packages/
-└── logger/             # @repo/logger: platform-neutral logging facade + console transport
+├── logger/             # @repo/logger: platform-neutral logging facade + console transport
+└── web3/src/          # @repo/web3
+    ├── index.ts            # public core: wallet + connector contract, AppKit connector, flows, errors
+    ├── store.ts            # snapshot store shared by wallet, connectors, flows, react
+    ├── wallet/             # connector contract + multi-connector wallet (default + exceptions)
+    ├── appkit/             # AppKit connector: modal connect on a deferred promise
+    ├── flows/transaction/  # awaitable step-by-step transaction flow
+    ├── chains/             # @repo/web3/{evm,solana,bitcoin}
+    │   └── <chain>/            # signer contract, chain logic, connectors/ (appkit, exceptions)
+    └── react/              # @repo/web3/react: useSnapshot
 ```
 
 ## 🌐 Environment Variables
@@ -118,14 +129,49 @@ The template includes a comprehensive set of UI components built on top of Radix
 
 ## 🔗 Web3 Integration
 
-The template comes with pre-configured Web3 support:
+Wallets connect through one Reown AppKit instance (`apps/web/src/core/web3.ts`) with EVM (wagmi adapter + viem), Solana and Bitcoin adapters. `@repo/web3` wraps it in framework-free, awaitable APIs.
 
-- **Wagmi** for Ethereum interactions
-- **Reown AppKit** for wallet connections
-- **Multi-chain support** (Bitcoin, Solana, Ethereum)
-- **Smart contract types** generation from ABI files
+Each chain separates **what the chain does** from **how a wallet is connected**:
 
-Place your smart contract ABI files in `apps/web/abis/` and run `bun run --filter @repo/web generate:ethers-types` to generate TypeScript types.
+- the chain wallet (`createEvmWallet`, …) owns chain logic: RPC, sending, receipts/confirmations, typed failures;
+- a **connector** supplies the account and the chain's signer contract (`EvmSigner`, `SolanaSigner`, `BitcoinSigner`);
+- a chain wallet takes a list of connectors: the first is the default, the rest are exceptions picked with `connect(id)`. One connector is active at a time.
+
+```ts
+createEvmWallet({
+  networks,
+  connectors: [
+    createAppKitEvmConnector({ appKit, wagmiConfig }), // default: AppKit modal
+    createPrivateKeyEvmConnector({ privateKey, chains: [foundry] }), // exception: local node / e2e
+  ],
+})
+await evmWallet.connect() // default connector
+await evmWallet.connect('private-key') // exception; the previous one disconnects
+```
+
+A new exception is one `WalletConnector<Signer>` in `chains/<chain>/connectors/`; chain logic stays untouched.
+
+| Import | What it gives |
+| --- | --- |
+| `@repo/web3` | `createWallet`, `createAppKitConnector`, `createTransactionFlow`, contract types, typed errors (`WalletModalClosedError`, `UnknownConnectorError`, `TransactionFlowCancelledError`, …) |
+| `@repo/web3/evm` | `createEvmWallet`, `createAppKitEvmConnector`, `createPrivateKeyEvmConnector`, `sendTransaction` → successful receipt, `isEvmUserRejection` |
+| `@repo/web3/solana` | `createSolanaWallet`, `createAppKitSolanaConnector`: `@solana/kit` RPC, `sendTransaction` → confirmed signature |
+| `@repo/web3/bitcoin` | `createBitcoinWallet`, `createAppKitBitcoinConnector`: `signMessage`, `sendTransfer`, `signPSBT` |
+| `@repo/web3/react` | `useSnapshot(store)` for any wallet or flow |
+
+Every operation is a promise the caller awaits; the UI only renders state:
+
+```ts
+await evmWallet.connect() // opens the modal; rejects with WalletModalClosedError
+await transactionFlow.submit([
+  { title: translate('Approve'), autoStart: true, run: () => approve() },
+  { title: translate('Deposit'), run: () => deposit() },
+]) // TransactionFlowDialog renders the steps; resolves after the last one
+```
+
+Contract ABIs live in `apps/web/src/contracts/` as `as const` arrays; viem infers argument and return types from them, no codegen.
+
+`viem` is pinned to `2.57.16`: newer releases changed the chain `prepareTransactionRequest` types that Reown AppKit 2.0.0's bundled Solana/Bitcoin network types were built against. Lift the pin once AppKit ships a release built against current viem.
 
 ## 🌍 Internationalization
 

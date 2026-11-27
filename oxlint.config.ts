@@ -14,7 +14,6 @@ export default defineConfig({
     '**/public/',
     // Node CLIs, not application code (same as ecs-desktop).
     '**/scripts/',
-    '**/contexts/Web3Provider/**/contracts/types/',
   ],
   rules: {
     'eslint/no-var': 'error',
