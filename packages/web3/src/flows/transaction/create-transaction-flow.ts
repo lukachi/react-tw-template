@@ -62,9 +62,16 @@ export function createTransactionFlow(
 
     store.set({ ...snapshot, stepStatus: 'running', error: undefined })
 
-    void Promise.try(() =>
-      step.run({ signal: current.controller.signal }),
-    ).then(
+    // `Promise.try` semantics (a synchronous throw becomes a rejection)
+    // without requiring Safari 18.2.
+    const run = Promise.withResolvers<void>()
+    try {
+      run.resolve(step.run({ signal: current.controller.signal }))
+    } catch (error) {
+      run.reject(error)
+    }
+
+    void run.promise.then(
       () => {
         if (session !== current) return
 

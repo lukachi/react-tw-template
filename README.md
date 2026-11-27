@@ -215,6 +215,10 @@ The project uses several tools to maintain code quality:
 
 Vite DevTools are available in dev behind `Shift` + `Alt` + `D`.
 
+### Browser Support
+
+Chrome/Edge 119+, Firefox 121+, Safari 17.4+ (iOS 17.4+), set as `build.target` in `apps/web/vite.config.ts`. The floor comes from `Promise.withResolvers`, used by `@repo/web3` and dependencies (emittery); a syntax target cannot lower runtime APIs, so raise the target before relying on newer ones (`Promise.try`, iterator helpers, …).
+
 ### Adding Libraries
 
 Dependencies are installed when the first import needs them, not ahead of time. When the need comes up, reach for these first:

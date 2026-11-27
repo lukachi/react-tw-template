@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "superjson": "^2.2.6"
+    "superjson": "^2.2.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

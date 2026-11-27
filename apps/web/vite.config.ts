@@ -47,7 +47,9 @@ export default defineConfig(({ mode }) => {
       dedupe: ['react', 'react-dom'],
     },
     build: {
-      target: 'esnext',
+      // Real floor: Promise.withResolvers in our code and dependencies is a
+      // runtime API that no syntax transform can lower.
+      target: ['chrome119', 'edge119', 'firefox121', 'safari17.4', 'ios17.4'],
       sourcemap: true,
     },
   }

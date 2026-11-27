@@ -1,12 +1,11 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import React, { type ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 import {
   type FieldValues,
   useController,
   type UseControllerProps,
 } from 'react-hook-form'
-import { v4 } from 'uuid'
 
 import { UiCollapsible } from '@/ui/UiCollapsible/base'
 import { UiLabel } from '@/ui/UiLabel/base'
@@ -31,7 +30,7 @@ export default function ControlledUiInput<T extends FieldValues>({
   render,
   ...rest
 }: ControlledUiInputProps<T>) {
-  const id = React.useMemo(() => v4(), [])
+  const id = useId()
   const { field, fieldState } = useController({ control, name, rules: rules })
   const { onChange, ...inputProps } = rest
   const input = useRender({

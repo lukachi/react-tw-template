@@ -1,12 +1,11 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { type ReactNode, useMemo } from 'react'
+import { type ReactNode, useId } from 'react'
 import {
   type FieldValues,
   useController,
   type UseControllerProps,
 } from 'react-hook-form'
-import { v4 } from 'uuid'
 
 import { UiLabel } from '@/ui/UiLabel/base'
 
@@ -29,7 +28,7 @@ export default function ControlledUiTextarea<T extends FieldValues>({
   render,
   ...rest
 }: ControlledInputProps<T>) {
-  const id = useMemo(() => v4(), [])
+  const id = useId()
   const { field, fieldState } = useController({ control, name, rules: rules })
   const { onChange, disabled, ...textareaProps } = rest
   const textarea = useRender({

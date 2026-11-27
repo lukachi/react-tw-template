@@ -51,7 +51,7 @@
     "@reown/appkit": "2.0.0",
     "@reown/appkit-adapter-bitcoin": "2.0.0",
     "@reown/appkit-adapter-solana": "2.0.0",
-    "@solana/kit": "^8.3.0",
+    "@solana/kit": "^8.6.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
