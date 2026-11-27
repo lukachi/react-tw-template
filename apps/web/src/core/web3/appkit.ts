@@ -25,9 +25,13 @@ export const appKit = createAppKit({
   projectId,
   metadata: {
     name: config.VITE_APP_NAME,
+    // TODO: share one app description (env) with index.html and the manifest;
+    // wallets show `name` and `description` together.
     description: config.VITE_APP_NAME,
     url: window.origin,
-    icons: [`${window.origin}/branding/logo.svg`],
+    // Wallets render this as a square avatar, and native mobile wallets often
+    // cannot draw SVG: use the square PNG, not the wide logo.
+    icons: [`${window.origin}/branding/android-chrome-512x512.png`],
   },
   enableCoinbase: false,
   allowUnsupportedChain: true,
