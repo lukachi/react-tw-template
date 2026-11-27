@@ -7,14 +7,16 @@ import {
   checkMissingTranslations,
 } from '@lingual/i18n-check'
 
+type Catalog = Record<string, string>
+
 const root = fileURLToPath(new URL('../', import.meta.url))
 const resources = path.join(root, 'src/localization/resources')
 const reference = path.join(resources, 'en.json')
-const options = { format: 'i18next' }
+const options = { format: 'i18next' } as const
 // A complete i18next placeholder: {{name}}, {{- name}}, {{name, format(...)}}.
 const PLACEHOLDER = /\{\{\s*-?\s*[\w.]+\s*(?:,[^{}]*)?\}\}/g
 
-function findMessageError(message) {
+function findMessageError(message: string): string | undefined {
   if (!message.trim()) return 'Message is empty.'
   if (/[{}]/.test(message.replace(PLACEHOLDER, ''))) {
     return 'Malformed interpolation. See: https://www.i18next.com/misc/json-format'
@@ -26,7 +28,7 @@ function main() {
   const unknown = args.find(arg => !['--fix', '--help', '-h'].includes(arg))
   if (unknown) throw new Error(`Unknown argument: ${unknown}`)
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Usage: bun scripts/lint-locales.mjs [--fix]')
+    console.log('Usage: bun scripts/lint-locales.ts [--fix]')
     return
   }
 
@@ -40,8 +42,8 @@ function main() {
 
   let errors = 0
   let fixed = 0
-  const catalogs = new Map()
-  const report = (filename, rule, message) => {
+  const catalogs = new Map<string, Catalog>()
+  const report = (filename: string, rule: string, message: string) => {
     console.error(
       `${path.relative(root, filename)}:0:0  error  i18n/${rule}\n${message}`,
     )
@@ -50,18 +52,22 @@ function main() {
 
   for (const filename of files) {
     const text = readFileSync(filename, 'utf8')
-    let catalog
+    let parsed: unknown
     try {
-      catalog = JSON.parse(text)
+      parsed = JSON.parse(text)
     } catch (error) {
-      report(filename, 'valid-json', error.message)
+      report(
+        filename,
+        'valid-json',
+        error instanceof Error ? error.message : String(error),
+      )
       continue
     }
-    if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       report(filename, 'valid-catalog', 'Expected a flat object of strings.')
       continue
     }
-    const entries = Object.entries(catalog)
+    const entries = Object.entries(parsed)
     const invalidEntry = entries.find(([, value]) => typeof value !== 'string')
     if (invalidEntry) {
       report(
@@ -71,13 +77,14 @@ function main() {
       )
       continue
     }
-    for (const [key, value] of entries) {
+    const catalog = parsed as Catalog
+    for (const [key, value] of Object.entries(catalog)) {
       const error = findMessageError(value)
       if (error)
         report(filename, 'valid-message', `${JSON.stringify(key)}: ${error}`)
     }
     const sorted = Object.fromEntries(
-      entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+      Object.entries(catalog).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
     )
     const keys = Object.keys(catalog)
     const sortedKeys = Object.keys(sorted)

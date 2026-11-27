@@ -9,7 +9,7 @@ import { config } from '@config'
 
 import { bitcoinNetworks, evmNetworks, solanaNetworks } from './networks'
 
-const projectId = '41f8085dc01ff1ca42c6efcb2c12c169'
+const projectId = config.VITE_REOWN_PROJECT_ID
 
 const wagmiAdapter = new WagmiAdapter({ networks: evmNetworks, projectId })
 

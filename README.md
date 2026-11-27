@@ -9,7 +9,7 @@ A modern React template built with TypeScript, Tailwind CSS, and Web3 integratio
 - **Vite 8** (Rolldown) with Vite DevTools
 - **Web3 Integration** with Reown AppKit, viem and `@repo/web3` (awaitable wallet sessions and transaction flows)
 - **Multi-chain Support** (Bitcoin, Solana, Ethereum)
-- **UI Components** based on Radix UI
+- **UI Components**: shadcn on Base UI (`Ui*` components)
 - **Internationalization** (i18n) with react-i18next
 - **State Management** with Zustand
 - **Form Handling** with React Hook Form + Zod validation
@@ -114,16 +114,18 @@ packages/
 
 ## 🌐 Environment Variables
 
-Create `apps/web/.env.local` based on `apps/web/.env.example`:
+Create `apps/web/.env.local` based on `apps/web/.env.example`. `vite.config.ts` validates them with the schema in `src/env.ts` before dev or build starts:
 
 ```bash
-VITE_API_URL=       # Backend API URL
-VITE_APP_NAME=      # Application name
+VITE_API_URL=           # Backend API URL, optional
+VITE_APP_NAME=          # Application name, required
+VITE_APP_URL=           # Public origin, e.g. https://app.example.com, required
+VITE_REOWN_PROJECT_ID=  # Reown (WalletConnect) project ID from https://dashboard.reown.com, required
 ```
 
 ## 🎨 UI Components
 
-The template includes a comprehensive set of UI components built on top of Radix UI:
+The template includes a comprehensive set of shadcn components built on top of Base UI:
 
 - **Layout**: Sidebar, Breadcrumb, Separator
 - **Forms**: Input, Label, Select, Checkbox, Toggle
@@ -213,6 +215,21 @@ The project uses several tools to maintain code quality:
 
 Vite DevTools are available in dev behind `Shift` + `Alt` + `D`.
 
+### Adding Libraries
+
+Dependencies are installed when the first import needs them, not ahead of time. When the need comes up, reach for these first:
+
+| Need                                       | Use                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| Animations beyond `tw-animate-css` classes | `motion`                                                                  |
+| Carousels                                  | `embla-carousel-react` (shadcn Carousel builds on it)                     |
+| Drag, pinch and swipe gestures             | `@use-gesture/react`                                                      |
+| Component variants                         | `class-variance-authority` (shadcn convention; no second variant library) |
+| Utilities                                  | `es-toolkit` (never lodash)                                               |
+| Generic hooks                              | write them in `src/hooks/` on top of `es-toolkit`                         |
+| Hashing, encoding, units                   | viem utils (`keccak256`, `sha256`, `formatUnits`, …)                      |
+| HTTP client                                | decided together with the API layer; start from `fetch`                   |
+
 ### Commit Hooks
 
 Pre-commit hooks automatically run:
@@ -227,47 +244,39 @@ Before deploying your application, customize the following elements to match you
 
 ### 🏷️ Metadata & SEO
 
-- [ ] **App Metadata** (`src/App.tsx`)
-
-- [ ] **HTML Meta Tags** (`index.html`)
-  - [ ] Update `<title>` tag
+- [ ] **HTML Meta Tags** (`index.html`): static on purpose, link-preview crawlers do not run JavaScript
+  - [ ] Update `description` and `og:description`
   - [ ] Add structured data (JSON-LD) if applicable
 
 - [ ] **Environment Variables** (`.env`)
-  - [ ] Set `VITE_APP_NAME` to your application name
+  - [ ] Set `VITE_APP_NAME` to your application name (`<title>`, Open Graph, wallet metadata)
+  - [ ] Set `VITE_APP_URL` to the public origin (absolute Open Graph URLs)
   - [ ] Set `VITE_API_URL` to your backend API
+  - [ ] Set `VITE_REOWN_PROJECT_ID` to your own Reown project
   - [ ] Add any additional environment variables
 
 ### 🎨 Branding & Visual Identity
 
-- [ ] **Favicons & Icons** (`public/branding/`)
-  - [ ] Replace `favicon.ico` (16x16, 32x32, 48x48)
-  - [ ] Replace `favicon-16x16.png`
-  - [ ] Replace `favicon-32x32.png`
-  - [ ] Replace `apple-touch-icon.png` (180x180)
-  - [ ] Replace `android-chrome-192x192.png`
-  - [ ] Replace `android-chrome-512x512.png`
-  - [ ] Replace `logo.svg` with your logo
-  - [ ] Replace `og-img.svg` with your Open Graph image (1200x630)
+- [ ] **Favicons & Icons**
+  - [ ] Replace `public/branding/icon.svg`: the square mark, master for every raster icon below
+  - [ ] Replace `public/favicon.ico` (16x16, 32x32, 48x48; stays at the root, where browsers and crawlers request it)
+  - [ ] Replace `public/branding/apple-touch-icon.png` (180x180, opaque background)
+  - [ ] Replace `public/branding/android-chrome-192x192.png` and `android-chrome-512x512.png` (transparent)
+  - [ ] Replace `public/branding/icon-maskable-512x512.png` (opaque, mark inside the central 80% safe zone)
+  - [ ] Replace `public/branding/logo.svg` with your logo
+  - [ ] Replace `public/branding/og-image.png` with your Open Graph image (1200x630 PNG)
 
 - [ ] **Progressive Web App** (`public/site.webmanifest`)
-  - [ ] Update `name` field
-  - [ ] Update `short_name` field
+  - [ ] Update `name`, `short_name` (≤ 12 characters) and `description`
   - [ ] Update icon paths if moved
   - [ ] Update `theme_color` to match your brand
   - [ ] Update `background_color`
   - [ ] Verify `display` mode preference
 
-- [ ] **Browser Configuration** (`public/browserconfig.xml`)
-  - [ ] Update `TileColor` for Windows tiles
-  - [ ] Update tile image path if needed
-
 ### 🖼️ Images & Assets
 
-- [ ] **Open Graph Image**
-  - [ ] Create 1200x630px image for social sharing
-  - [ ] Update path in metadata and place in `public/branding/`
-  - [ ] Test with Facebook Sharing Debugger and Twitter Card Validator
+- [ ] **Open Graph**
+  - [ ] Check previews with the Facebook Sharing Debugger and the X post composer
 
 - [ ] **App Icons & Logos**
   - [ ] Update main logo in navigation/header

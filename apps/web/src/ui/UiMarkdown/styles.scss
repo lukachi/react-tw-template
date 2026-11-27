@@ -61,7 +61,7 @@ html body .ui-markdown {
 
   pre,
   code {
-    font-family: Menlo, Monaco, 'Courier New', monospace;
+    font-family: var(--font-mono);
   }
 
   pre {
@@ -172,10 +172,6 @@ html body .ui-markdown {
     max-width: 100%;
   }
 
-  @import url(https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300,300italic,700);
-
-  @import url(https://fonts.googleapis.com/css?family=Arimo:700,700italic);
-
   html {
     font-size: 18px;
     max-width: 100%;
@@ -183,21 +179,11 @@ html body .ui-markdown {
 
   body {
     color: #444;
-    font-family: 'Open Sans Condensed', sans-serif;
     font-weight: 300;
     margin: 0 auto;
     max-width: 48rem;
     line-height: 1.45;
     padding: 0.25rem;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: Arimo, Helvetica, sans-serif;
   }
 
   h1,

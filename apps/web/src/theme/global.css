@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
@@ -64,9 +65,10 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
@@ -122,9 +124,10 @@
   --sidebar-border: oklch(0.275 0 0);
   --sidebar-ring: oklch(0.439 0 0);
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Segoe UI Symbol', 'Noto Color Emoji';
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
@@ -210,7 +213,7 @@ body {
 /* Material 3 Typography */
 /* Display styles */
 @utility typography-m3-display-large {
-  /* Display Large - Roboto 57/64 . -0.25 */
+  /* Display Large - 57/64 . -0.25 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -220,7 +223,7 @@ body {
 }
 
 @utility typography-m3-display-medium {
-  /* Display Medium - Roboto 45/52 . 0 */
+  /* Display Medium - 45/52 . 0 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -230,7 +233,7 @@ body {
 }
 
 @utility typography-m3-display-small {
-  /* Display Small - Roboto 36/44 . 0 */
+  /* Display Small - 36/44 . 0 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -241,7 +244,7 @@ body {
 
 /* Headline styles */
 @utility typography-m3-headline-large {
-  /* Headline Large - Roboto 32/40 . 0 */
+  /* Headline Large - 32/40 . 0 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -251,7 +254,7 @@ body {
 }
 
 @utility typography-m3-headline-medium {
-  /* Headline Medium - Roboto 28/36 . 0 */
+  /* Headline Medium - 28/36 . 0 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -261,7 +264,7 @@ body {
 }
 
 @utility typography-m3-headline-small {
-  /* Headline Small - Roboto 24/32 . 0 */
+  /* Headline Small - 24/32 . 0 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -272,7 +275,7 @@ body {
 
 /* Title styles */
 @utility typography-m3-title-large {
-  /* Title Large - Roboto Regular 22/28 . 0 */
+  /* Title Large - Regular 22/28 . 0 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
@@ -282,7 +285,7 @@ body {
 }
 
 @utility typography-m3-title-medium {
-  /* Title Medium - Roboto Medium 16/24 . +0.15 */
+  /* Title Medium - Medium 16/24 . +0.15 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
@@ -292,7 +295,7 @@ body {
 }
 
 @utility typography-m3-title-small {
-  /* Title Small - Roboto Medium 14/20 . +0.1 */
+  /* Title Small - Medium 14/20 . +0.1 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
@@ -303,7 +306,7 @@ body {
 
 /* Label styles */
 @utility typography-m3-label-large {
-  /* Label Large - Roboto Medium 14/20 . +0.1 */
+  /* Label Large - Medium 14/20 . +0.1 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
@@ -313,7 +316,7 @@ body {
 }
 
 @utility typography-m3-label-medium {
-  /* Label Medium - Roboto Medium 12/16 . +0.5 */
+  /* Label Medium - Medium 12/16 . +0.5 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
@@ -323,7 +326,7 @@ body {
 }
 
 @utility typography-m3-label-small {
-  /* Label Small - Roboto Medium 11/16 . +0.5 */
+  /* Label Small - Medium 11/16 . +0.5 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 500;
@@ -334,7 +337,7 @@ body {
 
 /* Body styles */
 @utility typography-m3-body-large {
-  /* Body Large - Roboto 16/24 . +0.5 */
+  /* Body Large - 16/24 . +0.5 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -344,7 +347,7 @@ body {
 }
 
 @utility typography-m3-body-medium {
-  /* Body Medium - Roboto 14/20 . +0.25 */
+  /* Body Medium - 14/20 . +0.25 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;
@@ -354,7 +357,7 @@ body {
 }
 
 @utility typography-m3-body-small {
-  /* Body Small - Roboto 12/16 . +0.4 */
+  /* Body Small - 12/16 . +0.4 */
   font-family: var(--font-sans);
   font-style: normal;
   font-weight: 400;

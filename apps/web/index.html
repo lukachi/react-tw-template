@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0"
+    />
+    <meta name="theme-color" content="#ffffff" />
+
     <noscript>
       <style>
         #noscript {
@@ -9,56 +16,34 @@
       </style>
     </noscript>
 
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="theme-color" content="#ffffff" />
-
+    <!-- Static on purpose: link-preview crawlers do not run JavaScript. -->
+    <title>%VITE_APP_NAME%</title>
     <meta
-      name="viewport"
-      content="width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0"
+      name="description"
+      content="React template with Tailwind CSS, shadcn on Base UI and multi-chain Web3 wallets."
     />
 
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="icon" href="/branding/favicon.ico" />
-    <link href="/branding/favicon.png" rel="icon" type="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="%VITE_APP_NAME%" />
+    <meta property="og:title" content="%VITE_APP_NAME%" />
+    <meta
+      property="og:description"
+      content="React template with Tailwind CSS, shadcn on Base UI and multi-chain Web3 wallets."
+    />
+    <meta property="og:url" content="%VITE_APP_URL%" />
+    <meta property="og:image" content="%VITE_APP_URL%/branding/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="%VITE_APP_NAME%" />
+    <!-- X falls back to og:* for title, description and image. -->
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- ICO for legacy browsers; everything current picks the SVG. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/branding/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/branding/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-    <link
-      href="https://fonts.googleapis.com/css2?family=Oxygen+Mono&family=Roboto+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Roboto+Slab:wght@100;200;300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100;200;300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Oxygen+Mono&family=Roboto+Slab:wght@100;200;300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-
-    <link
-      rel="preload"
-      href="/branding/fonts/Roboto/Roboto-Regular.ttf"
-      as="font"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="preload"
-      href="/branding/fonts/Roboto/Roboto-Bold.ttf"
-      as="font"
-      crossorigin="anonymous"
-    />
-
-    <link
-      as="style"
-      rel="stylesheet preload"
-      type="text/css"
-      href="/branding/fonts/index.css"
-      crossorigin="anonymous"
-    />
     <link href="/noscript/style.css" type="text/css" rel="stylesheet" />
     <link href="/init-loader/style.css" type="text/css" rel="stylesheet" />
 
